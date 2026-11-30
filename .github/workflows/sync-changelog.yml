@@ -1,0 +1,41 @@
+name: Sync Release to Changelog
+
+on:
+  release:
+    types: [published] # Only runs AFTER you click "Publish Release" in the UI
+
+permissions:
+  contents: write # Required so the bot can commit the CHANGELOG.md file
+
+jobs:
+  update-changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main # Ensures we commit the file back to the main branch
+          fetch-depth: 0
+
+      - name: Prepend Release Notes to CHANGELOG.md
+        run: |
+          # 1. Create a temporary file with the new Release Name and Body
+          echo "## ${{ github.event.release.name }}" > temp_changelog.md
+          echo "${{ github.event.release.body }}" >> temp_changelog.md
+          echo "" >> temp_changelog.md
+          
+          # 2. Append the existing CHANGELOG.md underneath the new notes
+          if [ -f CHANGELOG.md ]; then
+            cat CHANGELOG.md >> temp_changelog.md
+          fi
+          
+          # 3. Replace the old changelog with the new temporary one
+          mv temp_changelog.md CHANGELOG.md
+
+      - name: Commit and Push to Main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit -m "docs: append release notes for ${{ github.event.release.tag_name }} [skip ci]"
+          git push origin main
