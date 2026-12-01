@@ -19,5 +19,5 @@ random.shuffle(cards)
 print(f"Shuffled list: {cards}")
 
 # 5. Pick multiple unique items from a list (without replacement)
-loser = random.sample(colors, k=2)
-print(f"Two winners: {loser}")
+aloser = random.sample(colors, k=2)
+print(f"Two winners: {aloser}")
